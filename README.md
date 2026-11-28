@@ -58,3 +58,7 @@ The game logs visits, games started, levels reached and scores entered to Supaba
 open Supabase > SQL Editor > New query, paste `traffic.sql`, change `MY-PASSWORD-HERE`
 to your password, and Run. To change the password later, run just the last two lines again.
 Visitors can only add rows; nobody can read them without the password.
+
+Run it in the same Supabase project as `SUPABASE_URL` in `src/config.js` (the project's
+URL is under Project Settings > API). If stats.html says PGRST202 "Could not find the
+function", the SQL most likely went into a different project.

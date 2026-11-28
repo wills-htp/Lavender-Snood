@@ -43,3 +43,6 @@ grant execute on function public.get_traffic(text) to anon, authenticated;
 
 delete from public.traffic_admin;
 insert into public.traffic_admin values (encode(sha256(convert_to('MY-PASSWORD-HERE','UTF8')),'hex'));
+
+-- Tell the API to pick up the new table and functions right away.
+notify pgrst, 'reload schema';
