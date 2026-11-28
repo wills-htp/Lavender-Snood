@@ -532,14 +532,14 @@ document.addEventListener('keydown',e=>{
   else if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();fire()}
 });
 $('go').addEventListener('click',()=>{
-  if(state==='won')level++;else{level=1;score=0}
+  if(state==='won'){level++;track('level',String(level))}else{level=1;score=0;track('play','')}
   $('ov').hidden=true;document.body.classList.add('playing');if(musicOn)Music.start();startLevel();
 });
 $('restart').addEventListener('click',()=>{
   if(score>0&&qualifies(score)&&(state==='play'||state==='won')){
     const fin=score;state='lost';shot=null;
     show('Game over','You ended on level '+level+' with '+fin+' points.','Play again');offerScore(fin);return}
-  level=1;score=0;$('ov').hidden=true;document.body.classList.add('playing');if(musicOn)Music.start();startLevel()});
+  level=1;score=0;track('play','');$('ov').hidden=true;document.body.classList.add('playing');if(musicOn)Music.start();startLevel()});
 
 
 function cast(){
@@ -556,6 +556,18 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const LB={list:[],mine:[],shared:false,arcade:false,db:null,me:null,pending:0,lastAt:0};
 const SUPA=!!(SUPABASE_URL&&SUPABASE_KEY);
+// traffic log: one random id per device, sent to a write-only Supabase function (see traffic.sql)
+const SID=(()=>{try{let s=localStorage.getItem('lbpop-sid');if(!s){s=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem('lbpop-sid',s)}return s}catch(e){return 'nostore'}})();
+function devInfo(){const u=navigator.userAgent;
+  const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac OS X/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'Other';
+  const br=/Instagram/.test(u)?'Instagram app':/FBAN|FBAV|FB_IAB/.test(u)?'Facebook app':/Snapchat/.test(u)?'Snapchat':/CriOS|Chrome\//.test(u)&&!/Edg/.test(u)?'Chrome':/Edg/.test(u)?'Edge':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'Browser';
+  return os+' · '+br}
+function track(kind,detail){
+  if(!SUPA)return;
+  try{fetch(SUPABASE_URL+'/rest/v1/rpc/log_event',{method:'POST',keepalive:true,headers:{...sbH,'Content-Type':'application/json'},body:JSON.stringify({
+    p_sid:SID,p_kind:kind,p_ref:document.referrer||'direct',p_tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),p_lang:navigator.language||'',
+    p_dev:devInfo(),p_scr:screen.width+'x'+screen.height,p_detail:detail||''})}).catch(()=>{})}catch(e){}
+}
 const sbH=SUPABASE_KEY.startsWith('sb_')?{apikey:SUPABASE_KEY}:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
 function sortTrim(a){return a.filter(e=>e&&typeof e.score==='number'&&typeof e.name==='string').slice().sort((x,y)=>y.score-x.score).slice(0,10)}
 LB.list=sortTrim(lsGet(LSK,[]));
@@ -575,6 +587,7 @@ function offerScore(sc){
   setTimeout(()=>{try{$('hsName').focus()}catch(e){}},50);
 }
 async function saveScore(name,sc){
+  track('score',name.slice(0,16)+': '+sc);
   const e={name:name.slice(0,16),score:sc,at:Date.now()};LB.lastAt=e.at;lsSet(LSN,name);
   if(SUPA){
     try{const r=await fetch(SUPABASE_URL+'/rest/v1/scores',{method:'POST',headers:{...sbH,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:e.name,score:sc})});
@@ -594,6 +607,7 @@ async function loadArcade(){
 }
 if(SUPA)setInterval(()=>{if(!$('ov').hidden&&LB.arcade)loadArcade()},30000);
 if(SUPA)loadArcade();
+track('visit','');
 let musicOn=lsGet('lbpop-music',true);
 function musLabel(){$('mus').textContent=musicOn?'Music on':'Music off';$('mus').setAttribute('aria-pressed',String(musicOn))}
 musLabel();
