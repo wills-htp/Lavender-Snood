@@ -83,7 +83,7 @@ async function load(pw){
   $('err').textContent='Loading…';
   try{
     const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_traffic',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_pw:pw})});
-    if(!r.ok){const t=await r.text();$('err').textContent=/wrong password/.test(t)?'Wrong password.':/get_traffic|function/.test(t)?'The traffic table isn\'t set up yet (run traffic.sql in Supabase).':'Couldn\'t load ('+r.status+').';return false}
+    if(!r.ok){const t=await r.text();$('err').textContent=/wrong password/.test(t)?'Wrong password.':/get_traffic|function/.test(t)?'Supabase says: '+(()=>{try{const j=JSON.parse(t);return (j.code?j.code+' ':'')+(j.message||t)}catch(e){return t}})().slice(0,200):'Couldn\'t load ('+r.status+').';return false}
     const rows=await r.json();sessionStorage.setItem('snood-pw',pw);$('err').textContent='';
     $('login').hidden=true;$('out').hidden=false;render(rows);return true;
   }catch(e){$('err').textContent='Couldn\'t reach the database.';return false}
