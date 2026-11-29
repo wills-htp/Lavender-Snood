@@ -39,7 +39,7 @@ Add a line to `TOONS` in `src/toons.js`:
 
 ## Scoring
 
-Pops are 10 each. Drops score much more and grow with how many fall at once; dropped faces of a different color than your shot earn extra. Bouncing your shot off a wall first is a bank shot: +50% for one bounce, double for two or more. Clearing a board in fewer shots earns a bonus.
+Pops are 10 each. Drops score much more and grow with how many fall at once; dropped faces of a different color than your shot earn extra. Bouncing your shot off a wall first is a bank shot: +50% for one bounce, double for two, triple for three or more. Clearing a board in fewer shots earns a bonus.
 
 ## How a level works
 

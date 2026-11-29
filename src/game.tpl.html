@@ -396,8 +396,8 @@ function land(){
     if(other>=3)addFloat(W/2,H*.48+40,'Sneaky drop bonus +'+xb,'#2e9e4f',22);
   }
   if(cleared&&!dropped)addFloat(sx,sy,'+'+pts,'#5b2a9e',18);
-  if(bnc&&pts){const mult=bnc>=2?2:1.5,extra=Math.round(pts*(mult-1));pts+=extra;
-    addFloat(W/2,H*.48+(dropped>=6?80:0),(bnc>=2?'Double bank shot! +':'Bank shot! +')+extra,'#1f6fd6',26)}
+  if(bnc&&pts){const mult=bnc>=3?3:bnc===2?2:1.5,extra=Math.round(pts*(mult-1));pts+=extra;
+    addFloat(W/2,H*.48+(dropped>=6?80:0),(bnc>=3?'Triple bank shot! +':bnc===2?'Double bank shot! +':'Bank shot! +')+extra,bnc>=3?'#ff6fb5':'#1f6fd6',bnc>=3?30:26)}
   score+=pts;
   afterShot(cleared+dropped);
 }
